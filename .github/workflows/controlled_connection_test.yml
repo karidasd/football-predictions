@@ -15,21 +15,21 @@ jobs:
           API_FOOTBALL_KEY: ${{ secrets.API_FOOTBALL_KEY }}
         run: |
           python - <<'PY'
+          import json
           import os
-          import requests
+          from urllib.request import Request, urlopen
 
           key = os.getenv("API_FOOTBALL_KEY")
           if not key:
               raise SystemExit("FAIL: API_FOOTBALL_KEY secret is missing.")
 
-          response = requests.get(
+          request = Request(
               "https://v3.football.api-sports.io/status",
               headers={"x-apisports-key": key},
-              timeout=20,
           )
-          print("API HTTP status:", response.status_code)
-          response.raise_for_status()
-          payload = response.json()
+          with urlopen(request, timeout=20) as response:
+              print("API HTTP status:", response.status)
+              payload = json.loads(response.read().decode("utf-8"))
           if payload.get("errors"):
               raise SystemExit(f"FAIL: API returned errors: {payload['errors']}")
           account = payload.get("response") or {}
@@ -45,25 +45,28 @@ jobs:
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: |
           python - <<'PY'
+          import json
           import os
-          import requests
+          from urllib.request import Request, urlopen
 
           token = os.getenv("TELEGRAM_BOT_TOKEN")
           chat_id = os.getenv("TELEGRAM_CHAT_ID")
           if not token or not chat_id:
               raise SystemExit("FAIL: Telegram secrets are missing.")
 
-          response = requests.post(
+          body = json.dumps({
+              "chat_id": chat_id,
+              "text": "✅ ΕΛΕΓΧΟΣ ΣΥΝΔΕΣΗΣ — Το Telegram bot επικοινωνεί σωστά. Αυτό είναι δοκιμαστικό μήνυμα, ΟΧΙ στοιχηματικές προτάσεις.",
+              "disable_web_page_preview": True,
+          }).encode("utf-8")
+          request = Request(
               f"https://api.telegram.org/bot{token}/sendMessage",
-              json={
-                  "chat_id": chat_id,
-                  "text": "✅ ΕΛΕΓΧΟΣ ΣΥΝΔΕΣΗΣ — Το Telegram bot επικοινωνεί σωστά. Αυτό είναι δοκιμαστικό μήνυμα, ΟΧΙ στοιχηματικές προτάσεις.",
-                  "disable_web_page_preview": True,
-              },
-              timeout=20,
+              data=body,
+              headers={"Content-Type": "application/json"},
+              method="POST",
           )
-          response.raise_for_status()
-          result = response.json()
+          with urlopen(request, timeout=20) as response:
+              result = json.loads(response.read().decode("utf-8"))
           if not result.get("ok"):
               raise SystemExit("FAIL: Telegram API did not confirm message delivery.")
           print("PASS: Telegram accepted the controlled test message.")
