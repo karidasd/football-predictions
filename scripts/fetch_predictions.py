@@ -130,10 +130,22 @@ def main():
     now = datetime.now(ATHENS)
     date_str = now.strftime("%Y-%m-%d")
     fixtures = api_get("fixtures", {"date": date_str, "timezone": "Europe/Athens"})
-    fixtures = [
-        f for f in fixtures
-        if f.get("fixture", {}).get("status", {}).get("short") == "NS"
-    ]
+    # API status can occasionally be stale. Require both NS status and a kickoff
+    # strictly later than the current Athens time before considering a fixture.
+    future_fixtures = []
+    for fixture in fixtures:
+        if fixture.get("fixture", {}).get("status", {}).get("short") != "NS":
+            continue
+        kickoff_text = fixture.get("fixture", {}).get("date")
+        try:
+            kickoff = datetime.fromisoformat(kickoff_text.replace("Z", "+00:00"))
+            if kickoff.tzinfo is None:
+                kickoff = kickoff.replace(tzinfo=ATHENS)
+        except (TypeError, ValueError):
+            continue
+        if kickoff > now:
+            future_fixtures.append(fixture)
+    fixtures = future_fixtures
     fixtures.sort(key=lambda f: f.get("fixture", {}).get("date", ""))
     fixtures = fixtures[:MAX_FIXTURES_TO_ANALYZE]
 
