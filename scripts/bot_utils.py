@@ -167,8 +167,10 @@ def get_best_odds(odds_response, market):
 def form_strength(prediction_data, side):
     team = ((prediction_data.get("teams") or {}).get(side) or {})
     last5 = team.get("last_5") or {}
+    # last_5.form may be a percentage such as "60%", not a W/D/L sequence.
+    # Use it only when it actually contains form letters; otherwise fall back.
     form = (last5.get("form") or "").upper()
-    if not form:
+    if not any(c in "WDL" for c in form):
         form = (((team.get("league") or {}).get("form")) or "").upper()
     letters = [c for c in form if c in "WDL"]
     if not letters:
