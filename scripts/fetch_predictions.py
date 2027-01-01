@@ -9,7 +9,7 @@ from bot_utils import ATHENS, api_get, as_float, form_strength, get_best_odds, p
 MIN_PROBABILITY = 0.62
 MIN_ODDS = 1.15
 MAX_ODDS = 2.50
-MAX_FIXTURES_TO_ANALYZE = 40
+MAX_FIXTURES_TO_ANALYZE = 30
 
 def pct(value):
     return f"{value * 100:.1f}%" if value is not None else "n/a"
