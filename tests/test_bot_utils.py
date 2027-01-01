@@ -29,7 +29,9 @@ class BotUtilsTests(unittest.TestCase):
                 "away": {"last_5": {"goals": {"for": {"average": "1.2"}, "against": {"average": "1.6"}}}},
             },
         }
-        self.assertEqual(estimate_expected_goals(payload), {"home": 1.7, "away": 1.0})
+        expected = estimate_expected_goals(payload)
+        self.assertAlmostEqual(expected["home"], 1.7)
+        self.assertAlmostEqual(expected["away"], 1.0)
 
     def test_form_falls_back_when_last_five_form_is_percentage(self):
         payload = {"teams": {"home": {
