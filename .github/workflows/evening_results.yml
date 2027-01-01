@@ -28,7 +28,9 @@ jobs:
 
     - name: Run Results Script
       env:
-        API_FOOTBALL_KEY: "38f1c8e59dd3c061104a4ffd98f0fe1e"
+        API_FOOTBALL_KEY: ${{ secrets.API_FOOTBALL_KEY }}
+        TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+        TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
       run: |
         python scripts/fetch_results.py
 
