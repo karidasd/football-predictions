@@ -132,7 +132,7 @@ def get_best_odds(odds_response, market):
     best = {} if market == "double_chance" else None
     for fixture_data in odds_response or []:
         for bookmaker in fixture_data.get("bookmakers", []):
-            bookmaker_name = safe_text(bookmaker.get("name"), "Unknown")
+            bookmaker_name = str(bookmaker.get("name") or "Unknown")
             for bet in bookmaker.get("bets", []):
                 name = (bet.get("name") or "").lower()
                 if market == "over15":
