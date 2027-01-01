@@ -177,16 +177,25 @@ def main():
     shutil.copyfile(daily_file, data_dir / "predictions_today.json")
     shutil.copyfile(daily_file, data_dir / "predictions.json")
 
-    if picks:
-        send_telegram(format_message(date_str, picks))
-        print(f"Saved and sent {len(picks)} picks from {analyzed} analyzed fixtures.")
+    # Dry-run mode is used for controlled live-data tests. It never contacts Telegram.
+    if os.getenv("BOT_DRY_RUN", "").lower() in ("1", "true", "yes"):
+        print("DRY RUN: Telegram sending is disabled.")
+        print(f"Analyzed fixtures: {analyzed}")
+        print(f"Qualifying picks: {len(picks)}")
+        if picks:
+            print(format_message(date_str, picks))
+        else:
+            print("No qualifying picks; no artificial selections were added.")
+    elif picks:
+        sent = send_telegram(format_message(date_str, picks))
+        print(f"Saved {len(picks)} picks from {analyzed} analyzed fixtures. Telegram sent: {sent}")
     else:
-        send_telegram(
+        sent = send_telegram(
             f"⚽ <b>FOOTBALL DAILY TIPS — {safe_text(date_str)}</b>\n"
             f"Δεν βρέθηκαν κατάλληλες επιλογές από {analyzed} αναλυμένους αγώνες. "
             "Δεν συμπληρώνουμε τεχνητά τη δεκάδα."
         )
-        print(f"No qualifying picks. Analyzed {analyzed} fixtures.")
+        print(f"No qualifying picks. Analyzed {analyzed} fixtures. Telegram sent: {sent}")
 
 
 if __name__ == "__main__":
